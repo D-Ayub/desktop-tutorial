@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "157977364999",
+    "project_id": "courses-527af",
+    "storage_bucket": "courses-527af.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:157977364999:android:30960d904474ddca6eb8a2",
+        "android_client_info": {
+          "package_name": "com.example.CodersHub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsBnwLpFucPM4SDpLYpnftOwh8dZ1K53s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:157977364999:android:edabe5db5782b5f36eb8a2",
+        "android_client_info": {
+          "package_name": "com.example.codershub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsBnwLpFucPM4SDpLYpnftOwh8dZ1K53s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

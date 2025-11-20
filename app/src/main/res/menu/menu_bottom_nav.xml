@@ -1,0 +1,21 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:title="Главная"
+        android:icon="@drawable/ic_home" />
+
+    <item
+        android:id="@+id/nav_learn"
+        android:title="Обучение"
+        android:icon="@drawable/ic_learn" />
+
+    <item
+        android:id="@+id/nav_support"
+        android:title="Поддержка"
+        android:icon="@drawable/ic_support" />
+
+    <item
+        android:id="@+id/nav_profile"
+        android:title="Профиль"
+        android:icon="@drawable/ic_profile" />
+</menu>
