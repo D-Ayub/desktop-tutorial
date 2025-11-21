@@ -5,8 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.activity.R
 import androidx.recyclerview.widget.RecyclerView
+import com.example.CodersHub.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

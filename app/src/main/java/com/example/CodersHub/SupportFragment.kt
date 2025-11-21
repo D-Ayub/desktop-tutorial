@@ -2,15 +2,19 @@ package com.example.CodersHub.ui
 
 import ChatMessage
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.CodersHub.R
 import com.example.CodersHub.chatbot.ChatAdapter
 import com.example.CodersHub.databinding.FragmentSupportBinding

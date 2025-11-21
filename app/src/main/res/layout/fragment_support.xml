@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
+    android:background="@color/white"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/chatRecyclerView"
         android:layout_width="match_parent"
+        android:background="@color/white"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:padding="8dp" />
@@ -14,6 +17,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/white"
         android:orientation="horizontal"
         android:padding="8dp">
 
@@ -22,16 +26,20 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginRight="10dp"
             android:hint="Введите сообщение..."
             android:imeOptions="actionSend"
+            android:padding="10dp"
             android:inputType="text"
+            android:background="@drawable/edit_radius"
             android:maxLines="3" />
 
         <Button
             android:id="@+id/sendButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Отправить" />
+            android:text="Отправить"
+            app:cornerRadius="10dp" />
 
     </LinearLayout>
 
