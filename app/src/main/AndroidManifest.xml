@@ -28,6 +28,7 @@
         <activity android:name=".MainActivity"/>
         <activity android:name=".CourseDetailsActivity" />
         <activity android:name=".TopicDetailsActivity" />
+        <activity android:name=".pass.PassActivity" />
     </application>
 
 </manifest>
