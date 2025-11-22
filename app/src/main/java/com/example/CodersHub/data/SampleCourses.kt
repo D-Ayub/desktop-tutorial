@@ -1,6 +1,7 @@
 package com.example.CodersHub.data
 
 import com.example.CodersHub.R
+import com.example.CodersHub.data.entities.CourseEntity
 
 object SampleCourses {
     fun defaultList(): List<CourseEntity> = listOf(

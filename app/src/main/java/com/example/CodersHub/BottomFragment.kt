@@ -9,7 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.example.CodersHub.MainActivity
 import com.example.CodersHub.R
-import com.example.CodersHub.data.CourseEntity
+import com.example.CodersHub.data.entities.CourseEntity
 import com.example.CodersHub.data.UserPreferences
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 

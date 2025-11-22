@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import com.example.CodersHub.R
-import com.example.CodersHub.data.CourseTopic
+import com.example.CodersHub.data.entities.TopicEntity
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class TopicDetailsBottomSheet : BottomSheetDialogFragment() {
@@ -33,7 +33,7 @@ class TopicDetailsBottomSheet : BottomSheetDialogFragment() {
         private const val ARG_TITLE = "topic_title"
         private const val ARG_DESCRIPTION = "topic_description"
 
-        fun newInstance(topic: CourseTopic): TopicDetailsBottomSheet {
+        fun newInstance(topic: TopicEntity): TopicDetailsBottomSheet {
             val sheet = TopicDetailsBottomSheet()
             sheet.arguments = Bundle().apply {
                 putString(ARG_TITLE, topic.title)
@@ -43,7 +43,3 @@ class TopicDetailsBottomSheet : BottomSheetDialogFragment() {
         }
     }
 }
-
-
-
-

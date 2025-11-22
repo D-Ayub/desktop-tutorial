@@ -7,7 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.CodersHub.R
-import com.example.CodersHub.data.CourseEntity
+import com.example.CodersHub.data.entities.CourseEntity
 
 class CoursePickerAdapter(
     private val courses: List<CourseEntity>,

@@ -1,23 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:background="@color/white"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/chatRecyclerView"
         android:layout_width="match_parent"
-        android:background="@color/white"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:padding="8dp" />
 
+    <!-- Меню быстрых вопросов -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:background="#f5f5f5">
+
+        <LinearLayout
+            android:id="@+id/quickQuestionsLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <!-- Кнопки будут добавляться программно -->
+
+        </LinearLayout>
+    </HorizontalScrollView>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
         android:orientation="horizontal"
         android:padding="8dp">
 
@@ -26,20 +41,20 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginRight="10dp"
+            android:background="@drawable/edit_radius"
+            android:padding="10dp"
             android:hint="Введите сообщение..."
             android:imeOptions="actionSend"
-            android:padding="10dp"
             android:inputType="text"
-            android:background="@drawable/edit_radius"
             android:maxLines="3" />
 
-        <Button
+        <ImageButton
             android:id="@+id/sendButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Отправить"
-            app:cornerRadius="10dp" />
+            android:background="@color/white"
+            android:src="@drawable/outline_arrow_circle_up_24"
+            tools:ignore="SpeakableTextPresentCheck" />
 
     </LinearLayout>
 

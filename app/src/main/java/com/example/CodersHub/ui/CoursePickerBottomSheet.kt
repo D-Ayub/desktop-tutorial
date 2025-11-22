@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.CodersHub.R
 import com.example.CodersHub.adapter.CoursePickerAdapter
 import com.example.CodersHub.data.AppDatabase
-import com.example.CodersHub.data.CourseEntity
+import com.example.CodersHub.data.entities.CourseEntity
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

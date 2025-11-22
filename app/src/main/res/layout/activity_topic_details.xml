@@ -5,31 +5,18 @@
     android:layout_height="match_parent"
     android:background="@color/white">
 
-    <!-- Кнопка закрытия (крестик) -->
-    <com.google.android.material.button.MaterialButton
+    <ImageButton
         android:id="@+id/btnClose"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        android:padding="8dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_close"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:layout_margin="16dp"
         android:contentDescription="Закрыть"
-        android:text=""
-        app:backgroundTint="@android:color/transparent"
-        app:icon="@drawable/ic_close"
-        app:iconPadding="0dp"
-        app:iconTint="@color/black"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:elevation="4dp"/>
 
-    <!-- ScrollView для контента -->
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="0dp"
@@ -49,7 +36,7 @@
 
             <TextView
                 android:id="@+id/tvTopicTitle"
-                android:layout_width="326dp"
+                android:layout_width="312dp"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:text="Название темы"
@@ -85,5 +72,3 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
