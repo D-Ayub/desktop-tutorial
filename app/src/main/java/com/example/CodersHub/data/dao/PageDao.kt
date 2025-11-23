@@ -12,6 +12,10 @@ interface PageDao {
     @Query("SELECT * FROM pages WHERE topicId = :topicId ORDER BY pageIndex")
     suspend fun getPagesByTopic(topicId: Long): List<PageEntity>
 
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(pages: List<PageEntity>)
+
+    // ДОБАВИТЬ ЭТОТ МЕТОД
+    @Query("DELETE FROM pages WHERE topicId = :topicId")
+    suspend fun deletePagesByTopic(topicId: Long)
 }

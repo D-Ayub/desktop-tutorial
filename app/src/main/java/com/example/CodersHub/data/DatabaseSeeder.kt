@@ -1,6 +1,7 @@
 package com.example.CodersHub.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.example.CodersHub.R
 import com.example.CodersHub.data.dao.CourseDao
 import com.example.CodersHub.data.entities.AnswerEntity
@@ -13,14 +14,30 @@ import kotlinx.coroutines.withContext
 object DatabaseSeeder {
     private var isSeeded = false
 
+    // Добавляем константы для версий данных
+        private const val PREFS_NAME = "data_version_prefs"
+        private const val KEY_DATA_VERSION = "data_version"
+        private const val CURRENT_DATA_VERSION = 2 // Увеличивайте при изменении данных
+
+
     suspend fun seed(context: Context) {
-        if (isSeeded) return
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val savedVersion = prefs.getInt(KEY_DATA_VERSION, 0)
 
         val db = AppDatabase.getDatabase(context)
 
         withContext(Dispatchers.IO) {
+            // Всегда обновляем курсы (они базовые)
             seedCourses(db.courseDao())
+
+            // Всегда обновляем темы и контент (чтобы изменения описания применялись сразу)
             seedTopicsAndContent(db)
+
+            // Сохраняем версию после успешного обновления
+            if (savedVersion < CURRENT_DATA_VERSION) {
+                prefs.edit().putInt(KEY_DATA_VERSION, CURRENT_DATA_VERSION).apply()
+            }
+
             isSeeded = true
         }
     }
@@ -28,16 +45,28 @@ object DatabaseSeeder {
     private suspend fun seedCourses(courseDao: CourseDao) {
         val seedCourses = SampleCourses.defaultList()
 
+        // Всегда обновляем курсы до актуального состояния
         for (course in seedCourses) {
             val existing = courseDao.getCourseByTitle(course.title)
             if (existing == null) {
                 courseDao.insert(course)
             } else {
+                // Обновляем существующий курс
                 courseDao.updateCourseByTitle(
                     course.title,
                     course.description,
                     course.imageResId
                 )
+            }
+        }
+
+        // Можно также удалить курсы, которых нет в актуальном списке
+        val existingCourses = courseDao.getAllCourses()
+        val seedCourseTitles = seedCourses.map { it.title }
+
+        existingCourses.forEach { existingCourse ->
+            if (!seedCourseTitles.contains(existingCourse.title)) {
+                courseDao.delete(existingCourse.id)
             }
         }
     }
@@ -52,28 +81,61 @@ object DatabaseSeeder {
         val courses = courseDao.getAllCourses()
 
         for (course in courses) {
-            val existingTopics = topicDao.getTopicsByCourse(course.id)
-            if (existingTopics.isNotEmpty()) {
-                continue
+            // Получаем список тем для этого курса из seed-функций
+            val seedTopics = when (course.title) {
+                "Python с нуля" -> getPythonTopics(course.id)
+                "HTML" -> getHtmlTopics(course.id)
+                "Kotlin с нуля" -> getKotlinTopics(course.id)
+                "Android UI дизайн" -> getAndroidTopics(course.id)
+                else -> emptyList()
             }
 
-            when (course.title) {
-                "Python с нуля" -> seedPythonContent(course.id, topicDao, pageDao, questionDao, answerDao)
-                "HTML" -> seedHtmlContent(course.id, topicDao, pageDao, questionDao, answerDao)
-                "Kotlin с нуля" -> seedKotlinContent(course.id, topicDao, pageDao, questionDao, answerDao)
-                "Android UI дизайн" -> seedAndroidContent(course.id, topicDao, pageDao, questionDao, answerDao)
+            // Обновляем или создаем темы
+            for (seedTopic in seedTopics) {
+                val existing = topicDao.getTopicByTitle(course.id, seedTopic.title)
+                if (existing == null) {
+                    // Создаем новую тему
+                    val topicIds = topicDao.insertAll(listOf(seedTopic))
+                    val newTopicId = topicIds.firstOrNull() ?: continue
+                    // Создаем контент для новой темы
+                    seedContentForTopic(course.title, newTopicId, course.id, topicDao, pageDao, questionDao, answerDao)
+                } else {
+                    // Обновляем существующую тему, если описание изменилось
+                    if (existing.description != seedTopic.description || existing.imageResId != seedTopic.imageResId) {
+                        topicDao.updateTopicByTitle(
+                            course.id,
+                            seedTopic.title,
+                            seedTopic.description,
+                            seedTopic.imageResId
+                        )
+                    }
+                    // Обновляем контент (страницы, вопросы, ответы) для существующей темы
+                    seedContentForTopic(course.title, existing.id, course.id, topicDao, pageDao, questionDao, answerDao)
+                }
+            }
+
+            // Удаляем темы, которых больше нет в актуальном списке
+            val existingTopics = topicDao.getTopicsByCourse(course.id)
+            val seedTopicTitles = seedTopics.map { it.title }
+            existingTopics.forEach { existingTopic ->
+                if (!seedTopicTitles.contains(existingTopic.title)) {
+                    // Удаляем связанные вопросы и ответы
+                    val questions = questionDao.getQuestionsByTopic(existingTopic.id)
+                    questions.forEach { question ->
+                        answerDao.deleteAnswersByQuestion(question.id)
+                        questionDao.delete(question.id)
+                    }
+                    // Удаляем страницы
+                    pageDao.deletePagesByTopic(existingTopic.id)
+                    // Удаляем тему
+                    topicDao.delete(existingTopic.id)
+                }
             }
         }
     }
 
-    private suspend fun seedPythonContent(
-        courseId: Int,
-        topicDao: com.example.CodersHub.data.dao.TopicDao,
-        pageDao: com.example.CodersHub.data.dao.PageDao,
-        questionDao: com.example.CodersHub.data.dao.QuestionDao,
-        answerDao: com.example.CodersHub.data.dao.AnswerDao
-    ) {
-        val pythonTopics = listOf(
+    private fun getPythonTopics(courseId: Int): List<TopicEntity> {
+        return listOf(
             TopicEntity(
                 courseId = courseId,
                 title = "Введение в Python",
@@ -87,67 +149,96 @@ object DatabaseSeeder {
                 orderIndex = 1
             )
         )
+    }
 
-        topicDao.insertAll(pythonTopics)
-        val topics = topicDao.getTopicsByCourse(courseId)
+    private suspend fun seedContentForTopic(
+        courseTitle: String,
+        topicId: Long,
+        courseId: Int,
+        topicDao: com.example.CodersHub.data.dao.TopicDao,
+        pageDao: com.example.CodersHub.data.dao.PageDao,
+        questionDao: com.example.CodersHub.data.dao.QuestionDao,
+        answerDao: com.example.CodersHub.data.dao.AnswerDao
+    ) {
+        when (courseTitle) {
+            "Python с нуля" -> seedPythonContentForTopic(topicId, topicDao, pageDao, questionDao, answerDao)
+            "HTML" -> seedHtmlContentForTopic(topicId, topicDao, pageDao, questionDao, answerDao)
+            "Kotlin с нуля" -> seedKotlinContentForTopic(topicId, topicDao, pageDao, questionDao, answerDao)
+            "Android UI дизайн" -> seedAndroidContentForTopic(topicId, topicDao, pageDao, questionDao, answerDao)
+        }
+    }
 
-        // Введение в Python - с картинками и тестом
-        val introTopic = topics.find { it.title == "Введение в Python" }
-        introTopic?.let { topic ->
+    private suspend fun seedPythonContentForTopic(
+        topicId: Long,
+        topicDao: com.example.CodersHub.data.dao.TopicDao,
+        pageDao: com.example.CodersHub.data.dao.PageDao,
+        questionDao: com.example.CodersHub.data.dao.QuestionDao,
+        answerDao: com.example.CodersHub.data.dao.AnswerDao
+    ) {
+        // Удаляем старый контент
+        val existingQuestions = questionDao.getQuestionsByTopic(topicId)
+        existingQuestions.forEach { question ->
+            answerDao.deleteAnswersByQuestion(question.id)
+            questionDao.delete(question.id)
+        }
+        pageDao.deletePagesByTopic(topicId)
+
+        // Получаем тему для проверки названия
+        val topic = topicDao.getTopicById(topicId)
+        
+        topic?.let {
             val pages = listOf(
                 PageEntity(
                     topicId = topic.id,
                     content = """
-Что такое Python?
+Python - современный язык программирования!
 
-Python — это простой и понятный язык программирования.
-Он создан так, чтобы код выглядел почти как обычный текст.
+🎯 Простой и понятный синтаксис
+🚀 Мощные возможности
+💼 Востребован на рынке труда
 
-Python используют:
-• для создания сайтов,
-• приложений,
-• игр,
-• ботов,
-• анализа данных,
-• искусственного интеллекта.
-                    """.trimIndent(),
+Начни изучать Python прямо сейчас!
+                    """.trimIndent(), // ← АКТУАЛЬНЫЙ ТЕКСТ
                     pageIndex = 0,
-                    imageResId = R.drawable.ic_python // Картинка для страницы
+                    imageResId = R.drawable.ic_python
                 ),
-                // Вместо обычного текста используем форматированный
                 PageEntity(
                     topicId = topic.id,
                     content = """
-Давай посмотрим, как выглядит самый простой код:
+Первый код на Python:
 
 ```python
-print("Привет, мир!")
+print("Добро пожаловать в мир программирования!")
 
-Это команда print() — она выводит текст на экран.
-                    """.trimIndent(),
+# Это комментарий - он не выполняется
+name = input("Как тебя зовут? ")
+print(f"Привет, {name}!") 
+                    """.trimIndent(), // ← АКТУАЛЬНЫЙ ТЕКСТ
                     pageIndex = 1,
                 ),
                 PageEntity(
                     topicId = topic.id,
                     content = """
-Чтобы начать писать код на Python, тебе нужно:
+Для начала работы тебе понадобится:
 
-1. Установить Python
-2. Выбрать редактор кода  
-3. Создать файл .py
-4. Написать код!
-                    """.trimIndent(),
+1. 📥 Установить Python с официального сайта
+2. 🛠️ Выбрать удобный редактор кода (VS Code, PyCharm)
+3. 📁 Создать файл с расширением .py
+4. ✍️ Написать свой первый код!
+
+Готов начать?
+                    """.trimIndent(), // ← АКТУАЛЬНЫЙ ТЕКСТ
                     pageIndex = 2,
                 )
             )
 
             pageDao.insertAll(pages)
 
-            // Добавляем тестовые вопросы
+            // Актуальные тестовые вопросы
             val questions = listOf(
                 QuestionEntity(
                     topicId = topic.id,
-                    questionText = "Что такое Python?",
+                    questionText = "Python хорошо подходит для начинающих?",
                     questionType = "multiple_choice",
                     orderIndex = 0
                 ),
@@ -159,7 +250,7 @@ print("Привет, мир!")
                 ),
                 QuestionEntity(
                     topicId = topic.id,
-                    questionText = "Python подходит для создания веб-сайтов?",
+                    questionText = "Python используется для веб-разработки?",
                     questionType = "true_false",
                     orderIndex = 2
                 )
@@ -168,16 +259,15 @@ print("Привет, мир!")
             questionDao.insertAll(questions)
             val savedQuestions = questionDao.getQuestionsByTopic(topic.id)
 
-            // Добавляем ответы
+            // Актуальные ответы
             val answers = mutableListOf<AnswerEntity>()
             savedQuestions.forEach { question ->
                 when (question.questionText) {
-                    "Что такое Python?" -> {
+                    "Python хорошо подходит для начинающих?" -> {
                         answers.addAll(listOf(
-                            AnswerEntity(questionId = question.id, answerText = "Язык программирования", isCorrect = true, orderIndex = 0),
-                            AnswerEntity(questionId = question.id, answerText = "Вид змеи", isCorrect = false, orderIndex = 1),
-                            AnswerEntity(questionId = question.id, answerText = "Название компании", isCorrect = false, orderIndex = 2),
-                            AnswerEntity(questionId = question.id, answerText = "Операционная система", isCorrect = false, orderIndex = 3)
+                            AnswerEntity(questionId = question.id, answerText = "Да, из-за простого синтаксиса", isCorrect = true, orderIndex = 0),
+                            AnswerEntity(questionId = question.id, answerText = "Нет, это сложный язык", isCorrect = false, orderIndex = 1),
+                            AnswerEntity(questionId = question.id, answerText = "Только для экспертов", isCorrect = false, orderIndex = 2)
                         ))
                     }
                     "Какая команда выводит текст в Python?" -> {
@@ -188,7 +278,7 @@ print("Привет, мир!")
                             AnswerEntity(questionId = question.id, answerText = "show()", isCorrect = false, orderIndex = 3)
                         ))
                     }
-                    "Python подходит для создания веб-сайтов?" -> {
+                    "Python используется для веб-разработки?" -> {
                         answers.addAll(listOf(
                             AnswerEntity(questionId = question.id, answerText = "Да", isCorrect = true, orderIndex = 0),
                             AnswerEntity(questionId = question.id, answerText = "Нет", isCorrect = false, orderIndex = 1)
@@ -200,91 +290,10 @@ print("Привет, мир!")
             answerDao.insertAll(answers)
         }
 
-        // Переменные и типы - тоже с картинками и тестом
-        val variablesTopic = topics.find { it.title == "Переменные и типы" }
-        variablesTopic?.let { topic ->
-            val pages = listOf(
-                PageEntity(
-                    topicId = topic.id,
-                    content = """
-Переменные в Python
-
-Переменная — это контейнер для хранения данных.
-Создать переменную просто:
-
-name = "Анна"
-age = 25
-                    """.trimIndent(),
-                    pageIndex = 0,
-                ),
-                PageEntity(
-                    topicId = topic.id,
-                    content = """
-Основные типы данных:
-
-• str - строки (текст)
-• int - целые числа
-• float - дробные числа  
-• bool - True/False
-• list - списки
-                    """.trimIndent(),
-                    pageIndex = 1,
-                )
-            )
-
-            pageDao.insertAll(pages)
-
-            val questions = listOf(
-                QuestionEntity(
-                    topicId = topic.id,
-                    questionText = "Как создать переменную в Python?",
-                    questionType = "multiple_choice",
-                    orderIndex = 0
-                ),
-                QuestionEntity(
-                    topicId = topic.id,
-                    questionText = "Какой тип данных используется для текста?",
-                    questionType = "multiple_choice",
-                    orderIndex = 1
-                )
-            )
-
-            questionDao.insertAll(questions)
-            val savedQuestions = questionDao.getQuestionsByTopic(topic.id)
-
-            val answers = mutableListOf<AnswerEntity>()
-            savedQuestions.forEach { question ->
-                when (question.questionText) {
-                    "Как создать переменную в Python?" -> {
-                        answers.addAll(listOf(
-                            AnswerEntity(questionId = question.id, answerText = "name = \"значение\"", isCorrect = true, orderIndex = 0),
-                            AnswerEntity(questionId = question.id, answerText = "var name = \"значение\"", isCorrect = false, orderIndex = 1),
-                            AnswerEntity(questionId = question.id, answerText = "String name = \"значение\"", isCorrect = false, orderIndex = 2)
-                        ))
-                    }
-                    "Какой тип данных используется для текста?" -> {
-                        answers.addAll(listOf(
-                            AnswerEntity(questionId = question.id, answerText = "str", isCorrect = true, orderIndex = 0),
-                            AnswerEntity(questionId = question.id, answerText = "int", isCorrect = false, orderIndex = 1),
-                            AnswerEntity(questionId = question.id, answerText = "text", isCorrect = false, orderIndex = 2),
-                            AnswerEntity(questionId = question.id, answerText = "string", isCorrect = false, orderIndex = 3)
-                        ))
-                    }
-                }
-            }
-
-            answerDao.insertAll(answers)
-        }
     }
 
-    private suspend fun seedHtmlContent(
-        courseId: Int,
-        topicDao: com.example.CodersHub.data.dao.TopicDao,
-        pageDao: com.example.CodersHub.data.dao.PageDao,
-        questionDao: com.example.CodersHub.data.dao.QuestionDao,
-        answerDao: com.example.CodersHub.data.dao.AnswerDao
-    ) {
-        val htmlTopics = listOf(
+    private fun getHtmlTopics(courseId: Int): List<TopicEntity> {
+        return listOf(
             TopicEntity(
                 courseId = courseId,
                 title = "Структура документа",
@@ -293,19 +302,27 @@ age = 25
                 orderIndex = 0
             )
         )
-
-        topicDao.insertAll(htmlTopics)
-        // Аналогично добавляем страницы и вопросы для HTML...
     }
 
-    private suspend fun seedKotlinContent(
-        courseId: Int,
+    private suspend fun seedHtmlContentForTopic(
+        topicId: Long,
         topicDao: com.example.CodersHub.data.dao.TopicDao,
         pageDao: com.example.CodersHub.data.dao.PageDao,
         questionDao: com.example.CodersHub.data.dao.QuestionDao,
         answerDao: com.example.CodersHub.data.dao.AnswerDao
     ) {
-        val kotlinTopics = listOf(
+        // Удаляем старый контент
+        val existingQuestions = questionDao.getQuestionsByTopic(topicId)
+        existingQuestions.forEach { question ->
+            answerDao.deleteAnswersByQuestion(question.id)
+            questionDao.delete(question.id)
+        }
+        pageDao.deletePagesByTopic(topicId)
+        // Добавляем контент для HTML темы, если нужно
+    }
+
+    private fun getKotlinTopics(courseId: Int): List<TopicEntity> {
+        return listOf(
             TopicEntity(
                 courseId = courseId,
                 title = "Основы Kotlin",
@@ -314,19 +331,27 @@ age = 25
                 orderIndex = 0
             )
         )
-
-        topicDao.insertAll(kotlinTopics)
-        // Аналогично добавляем страницы и вопросы для Kotlin...
     }
 
-    private suspend fun seedAndroidContent(
-        courseId: Int,
+    private suspend fun seedKotlinContentForTopic(
+        topicId: Long,
         topicDao: com.example.CodersHub.data.dao.TopicDao,
         pageDao: com.example.CodersHub.data.dao.PageDao,
         questionDao: com.example.CodersHub.data.dao.QuestionDao,
         answerDao: com.example.CodersHub.data.dao.AnswerDao
     ) {
-        val androidTopics = listOf(
+        // Удаляем старый контент
+        val existingQuestions = questionDao.getQuestionsByTopic(topicId)
+        existingQuestions.forEach { question ->
+            answerDao.deleteAnswersByQuestion(question.id)
+            questionDao.delete(question.id)
+        }
+        pageDao.deletePagesByTopic(topicId)
+        // Добавляем контент для Kotlin темы, если нужно
+    }
+
+    private fun getAndroidTopics(courseId: Int): List<TopicEntity> {
+        return listOf(
             TopicEntity(
                 courseId = courseId,
                 title = "Material дизайн",
@@ -335,12 +360,34 @@ age = 25
                 orderIndex = 0
             )
         )
-
-        topicDao.insertAll(androidTopics)
-        // Аналогично добавляем страницы и вопросы для Android...
     }
 
+    private suspend fun seedAndroidContentForTopic(
+        topicId: Long,
+        topicDao: com.example.CodersHub.data.dao.TopicDao,
+        pageDao: com.example.CodersHub.data.dao.PageDao,
+        questionDao: com.example.CodersHub.data.dao.QuestionDao,
+        answerDao: com.example.CodersHub.data.dao.AnswerDao
+    ) {
+        // Удаляем старый контент
+        val existingQuestions = questionDao.getQuestionsByTopic(topicId)
+        existingQuestions.forEach { question ->
+            answerDao.deleteAnswersByQuestion(question.id)
+            questionDao.delete(question.id)
+        }
+        pageDao.deletePagesByTopic(topicId)
+        // Добавляем контент для Android темы, если нужно
+    }
+
+
     fun reset() {
+        isSeeded = false
+    }
+
+    // Метод для принудительного обновления (например, для тестирования)
+    fun clearVersion(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().remove(KEY_DATA_VERSION).apply()
         isSeeded = false
     }
 }

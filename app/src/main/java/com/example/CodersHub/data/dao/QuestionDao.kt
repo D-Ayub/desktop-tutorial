@@ -26,4 +26,11 @@ interface QuestionDao {
 
     @Query("DELETE FROM questions")
     fun deleteAll()
+
+    // ДОБАВИТЬ ЭТИ МЕТОДЫ
+    @Query("DELETE FROM questions WHERE topicId = :topicId")
+    suspend fun deleteQuestionsByTopic(topicId: Long)
+
+    @Query("DELETE FROM questions WHERE id = :questionId")
+    suspend fun delete(questionId: Long)
 }
