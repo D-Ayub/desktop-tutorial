@@ -12,7 +12,6 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <!-- ИСПРАВЛЕННЫЙ CardView -->
         <androidx.cardview.widget.CardView
             android:id="@+id/pass_course"
             android:layout_width="match_parent"
@@ -44,14 +43,13 @@
             android:textColor="@color/black"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Горизонтальный RecyclerView: фиксированная высота, чтобы он корректно показывался внутри ScrollView -->
+        <!-- Горизонтальный RecyclerView с фиксированной высотой -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvPopularCourses"
             android:layout_width="match_parent"
             android:background="@color/white"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:orientation="horizontal" />
+            android:layout_height="200dp"
+            android:layout_marginBottom="24dp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -62,11 +60,13 @@
             android:textColor="@color/black"
             android:layout_marginBottom="8dp"/>
 
+        <!-- Вертикальный RecyclerView с весом -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvNewCourses"
             android:background="@color/white"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:nestedScrollingEnabled="false"/>
 
     </LinearLayout>

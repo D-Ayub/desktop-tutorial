@@ -25,14 +25,14 @@ class LoginActivity : AppCompatActivity() {
         val tvGoToRegister = findViewById<TextView>(R.id.tvGoToRegister)
         val btnGuestLogin = findViewById<Button>(R.id.btnGuestLogin)
 
-        // Переход на регистрацию
         tvGoToRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
 
-        // Войти как гость (пока не активен)
         btnGuestLogin.setOnClickListener {
-            Toast.makeText(this, "Гостевой вход пока недоступен", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+            Toast.makeText(this, "Добро пожаловать Гость!", Toast.LENGTH_SHORT).show()
         }
 
         // Войти с email и паролем

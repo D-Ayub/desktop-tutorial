@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.text.HtmlCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.CodersHub.data.AppDatabase
+import com.example.CodersHub.data.ProfileInsightsProvider
 import com.example.CodersHub.data.QuestionWithAnswers
 import com.example.CodersHub.data.entities.TopicEntity
 import kotlinx.coroutines.launch
@@ -363,6 +364,8 @@ class TopicDetailsActivity : AppCompatActivity() {
             val db = AppDatabase.getDatabase(this@TopicDetailsActivity)
             db.topicDao().markTopicCompleted(currentTopicId, true)
         }
+
+        ProfileInsightsProvider.incrementCompletedCourses(this)
 
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP

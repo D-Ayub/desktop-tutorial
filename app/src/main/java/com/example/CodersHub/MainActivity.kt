@@ -2,6 +2,7 @@ package com.example.CodersHub
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.CodersHub.chatbot.SupportFragment
@@ -39,14 +40,26 @@ class MainActivity : AppCompatActivity() {
 
 
     fun selectLearnTab() {
-        if (::bottomNav.isInitialized) {
-            bottomNav.selectedItemId = R.id.nav_learn
-        }
+        selectTab(R.id.nav_learn)
+    }
+
+    fun selectHomeTab() {
+        selectTab(R.id.nav_home)
+    }
+
+    fun selectSupportTab() {
+        selectTab(R.id.nav_support)
     }
 
     private fun openFragment(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, fragment)
             .commit()
+    }
+
+    private fun selectTab(@IdRes tabId: Int) {
+        if (::bottomNav.isInitialized) {
+            bottomNav.selectedItemId = tabId
+        }
     }
 }

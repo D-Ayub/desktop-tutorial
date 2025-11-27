@@ -12,7 +12,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.CodersHub.R
-import com.example.CodersHub.adapter.CourseAdapter
+import com.example.CodersHub.adapter.CourseHorizontalAdapter
+import com.example.CodersHub.adapter.CourseVerticalAdapter
 import com.example.CodersHub.data.AppDatabase
 import com.example.CodersHub.data.DatabaseSeeder
 import com.example.CodersHub.pass.PassActivity
@@ -30,7 +31,6 @@ class HomeFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? = inflater.inflate(R.layout.layout_home_content, container, false)
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -58,17 +58,17 @@ class HomeFragment : Fragment() {
             dao.getAllCourses()
         }
 
-        // Горизонтальный список
+        // Горизонтальный список с горизонтальным адаптером
         rvPopularCourses.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        rvPopularCourses.adapter = CourseAdapter(
+        rvPopularCourses.adapter = CourseHorizontalAdapter(
             allCourses,
             requireActivity() as AppCompatActivity
         )
 
-        // Вертикальный список
+        // Вертикальный список с вертикальным адаптером
         rvNewCourses.layoutManager = LinearLayoutManager(requireContext())
-        rvNewCourses.adapter = CourseAdapter(
+        rvNewCourses.adapter = CourseVerticalAdapter(
             allCourses,
             requireActivity() as AppCompatActivity
         )
