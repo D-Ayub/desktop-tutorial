@@ -45,7 +45,6 @@ class LearnFragment : Fragment() {
         val cardCoursePicker = view.findViewById<View>(R.id.cardCoursePicker)
         topicsRecycler = view.findViewById(R.id.rvTopics)
 
-        // Исправлено: убрана передача пустого списка в конструктор
         topicAdapter = TopicAdapter { topic ->
             showTopicDetails(topic)
         }

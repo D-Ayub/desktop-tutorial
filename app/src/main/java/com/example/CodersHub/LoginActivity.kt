@@ -28,7 +28,7 @@ class LoginActivity : AppCompatActivity() {
         tvGoToRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
-
+ 
         btnGuestLogin.setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
             finish()

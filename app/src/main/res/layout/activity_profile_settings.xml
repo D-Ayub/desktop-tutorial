@@ -33,6 +33,7 @@
             android:id="@+id/etProfileName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textColor="@color/black"
             android:hint="@string/profile_name_hint"
             android:inputType="textCapWords"
             android:maxLines="1" />
@@ -53,6 +54,7 @@
             android:id="@+id/etProfileBio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textColor="@color/black"
             android:hint="@string/profile_bio_hint"
             android:inputType="textCapSentences"
             android:maxLines="3" />

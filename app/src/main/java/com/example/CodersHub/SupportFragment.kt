@@ -22,8 +22,6 @@ class SupportFragment : Fragment() {
     private lateinit var binding: FragmentSupportBinding
     private val chatMessages = mutableListOf<ChatMessage>()
     private lateinit var chatAdapter: ChatAdapter
-
-    // Быстрые вопросы
     private val quickQuestions = listOf(
         "Какие курсы есть?",
         "Стоимость обучения",
@@ -90,7 +88,6 @@ class SupportFragment : Fragment() {
             setTextColor(ContextCompat.getColor(requireContext(), R.color.gray))
             setBackgroundResource(R.drawable.quick_question_button_bg)
 
-            // Динамические параметры для отступов между кнопками
             val layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -100,7 +97,6 @@ class SupportFragment : Fragment() {
             this.layoutParams = layoutParams
 
             setOnClickListener {
-                // Автоматически отправляем выбранный вопрос
                 binding.messageInput.setText(question)
                 sendMessage()
             }
@@ -124,13 +120,11 @@ class SupportFragment : Fragment() {
     private fun sendMessage() {
         val message = binding.messageInput.text.toString().trim()
         if (message.isNotEmpty()) {
-            // Добавляем сообщение пользователя
             val userMessage = ChatMessage(message, isUser = true)
             addMessage(userMessage)
 
             binding.messageInput.text.clear()
 
-            // Имитируем задержку ответа бота
             Handler(Looper.getMainLooper()).postDelayed({
                 val botResponse = ChatMessage(
                     LocalChatBot.getResponse(message),

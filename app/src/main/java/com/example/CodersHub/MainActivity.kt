@@ -19,7 +19,7 @@ class MainActivity : AppCompatActivity() {
 
         bottomNav = findViewById(R.id.bottomNavigation)
 
-        openFragment(HomeFragment()) // стартовый экран
+        openFragment(HomeFragment())
 
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
@@ -31,7 +31,6 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        // Проверяем, нужно ли переключиться на вкладку "Обучение"
         if (intent.getBooleanExtra("select_learn_tab", false)) {
             selectLearnTab()
         }

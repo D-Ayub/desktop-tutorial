@@ -13,11 +13,9 @@ import kotlinx.coroutines.withContext
 
 object DatabaseSeeder {
     private var isSeeded = false
-
-    // Добавляем константы для версий данных
         private const val PREFS_NAME = "data_version_prefs"
         private const val KEY_DATA_VERSION = "data_version"
-        private const val CURRENT_DATA_VERSION = 2 // Увеличивайте при изменении данных
+        private const val CURRENT_DATA_VERSION = 2
 
 
     suspend fun seed(context: Context) {
@@ -27,13 +25,9 @@ object DatabaseSeeder {
         val db = AppDatabase.getDatabase(context)
 
         withContext(Dispatchers.IO) {
-            // Всегда обновляем курсы (они базовые)
             seedCourses(db.courseDao())
-
-            // Всегда обновляем темы и контент (чтобы изменения описания применялись сразу)
             seedTopicsAndContent(db)
 
-            // Сохраняем версию после успешного обновления
             if (savedVersion < CURRENT_DATA_VERSION) {
                 prefs.edit().putInt(KEY_DATA_VERSION, CURRENT_DATA_VERSION).apply()
             }
@@ -45,13 +39,11 @@ object DatabaseSeeder {
     private suspend fun seedCourses(courseDao: CourseDao) {
         val seedCourses = SampleCourses.defaultList()
 
-        // Всегда обновляем курсы до актуального состояния
         for (course in seedCourses) {
             val existing = courseDao.getCourseByTitle(course.title)
             if (existing == null) {
                 courseDao.insert(course)
             } else {
-                // Обновляем существующий курс
                 courseDao.updateCourseByTitle(
                     course.title,
                     course.description,
@@ -60,7 +52,6 @@ object DatabaseSeeder {
             }
         }
 
-        // Можно также удалить курсы, которых нет в актуальном списке
         val existingCourses = courseDao.getAllCourses()
         val seedCourseTitles = seedCourses.map { it.title }
 
@@ -81,7 +72,6 @@ object DatabaseSeeder {
         val courses = courseDao.getAllCourses()
 
         for (course in courses) {
-            // Получаем список тем для этого курса из seed-функций
             val seedTopics = when (course.title) {
                 "Python с нуля" -> getPythonTopics(course.id)
                 "HTML" -> getHtmlTopics(course.id)
@@ -90,17 +80,13 @@ object DatabaseSeeder {
                 else -> emptyList()
             }
 
-            // Обновляем или создаем темы
             for (seedTopic in seedTopics) {
                 val existing = topicDao.getTopicByTitle(course.id, seedTopic.title)
                 if (existing == null) {
-                    // Создаем новую тему
                     val topicIds = topicDao.insertAll(listOf(seedTopic))
                     val newTopicId = topicIds.firstOrNull() ?: continue
-                    // Создаем контент для новой темы
                     seedContentForTopic(course.title, newTopicId, course.id, topicDao, pageDao, questionDao, answerDao)
                 } else {
-                    // Обновляем существующую тему, если описание изменилось
                     if (existing.description != seedTopic.description || existing.imageResId != seedTopic.imageResId) {
                         topicDao.updateTopicByTitle(
                             course.id,
@@ -109,25 +95,20 @@ object DatabaseSeeder {
                             seedTopic.imageResId
                         )
                     }
-                    // Обновляем контент (страницы, вопросы, ответы) для существующей темы
                     seedContentForTopic(course.title, existing.id, course.id, topicDao, pageDao, questionDao, answerDao)
                 }
             }
 
-            // Удаляем темы, которых больше нет в актуальном списке
             val existingTopics = topicDao.getTopicsByCourse(course.id)
             val seedTopicTitles = seedTopics.map { it.title }
             existingTopics.forEach { existingTopic ->
                 if (!seedTopicTitles.contains(existingTopic.title)) {
-                    // Удаляем связанные вопросы и ответы
                     val questions = questionDao.getQuestionsByTopic(existingTopic.id)
                     questions.forEach { question ->
                         answerDao.deleteAnswersByQuestion(question.id)
                         questionDao.delete(question.id)
                     }
-                    // Удаляем страницы
                     pageDao.deletePagesByTopic(existingTopic.id)
-                    // Удаляем тему
                     topicDao.delete(existingTopic.id)
                 }
             }
@@ -220,8 +201,7 @@ Python — современный язык программирования с �
 
 Если видишь версию Python — всё готово!
                 """.trimIndent(),
-                    pageIndex = 1,
-                    imageResId = R.drawable.ic_python
+                    pageIndex = 1
                 ),
                 PageEntity(
                     topicId = topic.id,
@@ -436,26 +416,7 @@ Python умеет выполнять математические операци
                 )
             )
             questionDao.insertAll(introQuestions)
-            val savedIntroQuestions = questionDao.getQuestionsByTopic(topic.id).filter { it.orderIndex < 0 }
-            val introAnswers = mutableListOf<AnswerEntity>()
-            savedIntroQuestions.forEach { question ->
-                when (question.questionText) {
-                    "Python — это язык программирования?" -> {
-                        introAnswers.addAll(listOf(
-                            AnswerEntity(questionId = question.id, answerText = "Да", isCorrect = true, orderIndex = 0),
-                            AnswerEntity(questionId = question.id, answerText = "Нет", isCorrect = false, orderIndex = 1)
-                        ))
-                    }
-                    "Какая команда используется для вывода текста?" -> {
-                        introAnswers.addAll(listOf(
-                            AnswerEntity(questionId = question.id, answerText = "print()", isCorrect = true, orderIndex = 0),
-                            AnswerEntity(questionId = question.id, answerText = "echo()", isCorrect = false, orderIndex = 1),
-                            AnswerEntity(questionId = question.id, answerText = "output()", isCorrect = false, orderIndex = 2)
-                        ))
-                    }
-                }
-            }
-            answerDao.insertAll(introAnswers)
+
 
             // Тест в конце темы
             val questions = listOf(
@@ -547,7 +508,6 @@ Python умеет выполнять математические операци
         questionDao: com.example.CodersHub.data.dao.QuestionDao,
         answerDao: com.example.CodersHub.data.dao.AnswerDao
     ) {
-        // Удаляем старый контент
         val existingQuestions = questionDao.getQuestionsByTopic(topicId)
         existingQuestions.forEach { question ->
             answerDao.deleteAnswersByQuestion(question.id)
@@ -576,7 +536,6 @@ Python умеет выполнять математические операци
         questionDao: com.example.CodersHub.data.dao.QuestionDao,
         answerDao: com.example.CodersHub.data.dao.AnswerDao
     ) {
-        // Удаляем старый контент
         val existingQuestions = questionDao.getQuestionsByTopic(topicId)
         existingQuestions.forEach { question ->
             answerDao.deleteAnswersByQuestion(question.id)

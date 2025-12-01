@@ -10,6 +10,7 @@
         android:id="@+id/chatRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:background="@color/white"
         android:layout_weight="1"
         android:padding="8dp" />
 
@@ -42,6 +43,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:textColor="@color/black"
             android:background="@drawable/edit_radius"
             android:padding="10dp"
             android:hint="Введите сообщение..."

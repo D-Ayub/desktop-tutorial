@@ -40,6 +40,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:hint="Email"
+        android:textColor="@color/black"
         android:inputType="textEmailAddress"
         android:padding="12dp"
         android:background="@drawable/edittext_bg"
@@ -53,6 +54,7 @@
     <EditText
         android:id="@+id/etRegisterPassword"
         android:layout_width="0dp"
+        android:textColor="@color/black"
         android:layout_height="wrap_content"
         android:hint="Пароль"
         android:inputType="textPassword"
@@ -70,6 +72,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:hint="Подтвердите пароль"
+        android:textColor="@color/black"
         android:inputType="textPassword"
         android:padding="12dp"
         android:background="@drawable/edittext_bg"
