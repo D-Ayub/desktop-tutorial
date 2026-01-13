@@ -9,13 +9,16 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.CodersHub.adapter.TopicAdapter
-import com.example.CodersHub.data.CourseTopic
-import com.example.CodersHub.data.CourseTopics
+import com.example.CodersHub.data.AppDatabase
+import com.example.CodersHub.data.DatabaseSeeder
 import com.example.CodersHub.data.UserPreferences
+import com.example.CodersHub.data.entities.TopicEntity
 import com.example.CodersHub.ui.CoursePickerBottomSheet
+import kotlinx.coroutines.launch
 
 class LearnFragment : Fragment() {
 
@@ -42,7 +45,7 @@ class LearnFragment : Fragment() {
         val cardCoursePicker = view.findViewById<View>(R.id.cardCoursePicker)
         topicsRecycler = view.findViewById(R.id.rvTopics)
 
-        topicAdapter = TopicAdapter(emptyList()) { topic ->
+        topicAdapter = TopicAdapter { topic ->
             showTopicDetails(topic)
         }
         topicsRecycler.apply {
@@ -65,7 +68,10 @@ class LearnFragment : Fragment() {
             updateState()
         }
 
-        updateState()
+        lifecycleScope.launch {
+            DatabaseSeeder.seed(requireContext())
+            updateState()
+        }
     }
 
     private fun updateState() {
@@ -81,21 +87,40 @@ class LearnFragment : Fragment() {
             selectedCourseTitle.text = title
             selectedCourseImage.setImageResource(imageRes)
 
-            val topics = CourseTopics.getTopics(title)
-            topicAdapter.submitList(topics)
+            lifecycleScope.launch {
+                loadTopicsFromDatabase(title)
+            }
         } else {
             topicAdapter.submitList(emptyList())
         }
     }
 
-    private fun showTopicDetails(topic: CourseTopic) {
-        val courseTitle = UserPreferences.getSelectedCourseTitle(requireContext()) ?: ""
-        val topics = CourseTopics.getTopics(courseTitle)
-        val topicIndex = topics.indexOfFirst { it.id == topic.id }
-        
-        if (topicIndex >= 0) {
-            val intent = TopicDetailsActivity.createIntent(requireContext(), topic, courseTitle, topicIndex)
-            startActivity(intent)
+    private suspend fun loadTopicsFromDatabase(courseTitle: String) {
+        try {
+            val db = AppDatabase.getDatabase(requireContext())
+            val courseDao = db.courseDao()
+            val topicDao = db.topicDao()
+
+            val course = courseDao.getCourseByTitle(courseTitle)
+            if (course != null) {
+                val topics = topicDao.getTopicsByCourse(course.id)
+                topicAdapter.submitList(topics)
+            } else {
+                topicAdapter.submitList(emptyList())
+            }
+        } catch (e: Exception) {
+            topicAdapter.submitList(emptyList())
         }
+    }
+
+    private fun showTopicDetails(topic: TopicEntity) {
+        val courseTitle = UserPreferences.getSelectedCourseTitle(requireContext()) ?: ""
+        val intent = TopicDetailsActivity.createIntent(requireContext(), topic.id, courseTitle)
+        startActivity(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateState()
     }
 }

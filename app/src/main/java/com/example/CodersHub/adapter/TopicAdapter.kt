@@ -4,21 +4,22 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.CodersHub.R
-import com.example.CodersHub.data.CourseTopic
+import com.example.CodersHub.data.entities.TopicEntity
 
 class TopicAdapter(
-    private var topics: List<CourseTopic>,
-    private val onTopicClick: (CourseTopic) -> Unit
-) : RecyclerView.Adapter<TopicAdapter.TopicViewHolder>() {
+    private val onItemClick: (TopicEntity) -> Unit
+) : ListAdapter<TopicEntity, TopicAdapter.TopicViewHolder>(DiffCallback) {
 
     inner class TopicViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val title: TextView = itemView.findViewById(R.id.tvTopicTitle)
 
-        fun bind(topic: CourseTopic) {
+        fun bind(topic: TopicEntity) {
             title.text = topic.title
-            itemView.setOnClickListener { onTopicClick(topic) }
+            itemView.setOnClickListener { onItemClick(topic) }
         }
     }
 
@@ -29,15 +30,16 @@ class TopicAdapter(
     }
 
     override fun onBindViewHolder(holder: TopicViewHolder, position: Int) {
-        holder.bind(topics[position])
+        holder.bind(getItem(position))
     }
 
-    override fun getItemCount(): Int = topics.size
+    companion object DiffCallback : DiffUtil.ItemCallback<TopicEntity>() {
+        override fun areItemsTheSame(oldItem: TopicEntity, newItem: TopicEntity): Boolean {
+            return oldItem.id == newItem.id
+        }
 
-    fun submitList(newTopics: List<CourseTopic>) {
-        topics = newTopics
-        notifyDataSetChanged()
+        override fun areContentsTheSame(oldItem: TopicEntity, newItem: TopicEntity): Boolean {
+            return oldItem == newItem
+        }
     }
 }
-
-

@@ -25,9 +25,12 @@
         <activity android:name=".WelcomeActivity"/>
         <activity android:name=".LoginActivity"/>
         <activity android:name=".RegisterActivity"/>
+        <activity android:name=".ProfileSettingsActivity"/>
+        <activity android:name=".ProSubscriptionActivity"/>
         <activity android:name=".MainActivity"/>
         <activity android:name=".CourseDetailsActivity" />
         <activity android:name=".TopicDetailsActivity" />
+        <activity android:name=".pass.PassActivity" />
     </application>
 
 </manifest>

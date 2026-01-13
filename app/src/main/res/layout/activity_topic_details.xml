@@ -5,31 +5,18 @@
     android:layout_height="match_parent"
     android:background="@color/white">
 
-    <!-- Кнопка закрытия (крестик) -->
-    <com.google.android.material.button.MaterialButton
+    <ImageButton
         android:id="@+id/btnClose"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        android:padding="8dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_close"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:layout_margin="16dp"
         android:contentDescription="Закрыть"
-        android:text=""
-        app:backgroundTint="@android:color/transparent"
-        app:icon="@drawable/ic_close"
-        app:iconPadding="0dp"
-        app:iconTint="@color/black"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:elevation="4dp"/>
 
-    <!-- ScrollView для контента -->
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="0dp"
@@ -49,13 +36,23 @@
 
             <TextView
                 android:id="@+id/tvTopicTitle"
-                android:layout_width="326dp"
+                android:layout_width="312dp"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:text="Название темы"
                 android:textColor="@color/black"
                 android:textSize="24sp"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivPageImage"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:layout_marginBottom="16dp"
+                android:scaleType="centerCrop"
+                android:adjustViewBounds="true"
+                android:visibility="gone"
+                android:contentDescription="Page image" />
 
             <TextView
                 android:id="@+id/tvTopicDescription"
@@ -65,6 +62,70 @@
                 android:textSize="16sp"
                 android:textColor="#444444"
                 android:lineSpacingExtra="4dp" />
+
+            <!-- Контейнер для теста (скрыт по умолчанию) -->
+            <LinearLayout
+                android:id="@+id/testContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    android:id="@+id/tvQuestion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Вопрос"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/black"
+                    android:layout_marginBottom="16dp" />
+
+                <RadioGroup
+                    android:id="@+id/rgAnswers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="16dp">
+
+                    <!-- RadioButtons будут добавляться динамически -->
+
+                </RadioGroup>
+
+            </LinearLayout>
+
+            <!-- Контейнер для результатов теста (скрыт по умолчанию) -->
+            <LinearLayout
+                android:id="@+id/resultsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    android:id="@+id/tvResultsTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Результат тестирования"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/black"
+                    android:gravity="center"
+                    android:layout_marginBottom="24dp" />
+
+                <TextView
+                    android:id="@+id/tvResultsScore"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Правильных ответов: 0 из 0\nРезультат: 0%"
+                    android:textSize="18sp"
+                    android:textColor="#444444"
+                    android:gravity="center"
+                    android:layout_marginBottom="16dp" />
+
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
@@ -85,5 +146,3 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-

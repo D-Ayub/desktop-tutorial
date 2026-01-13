@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
 import com.example.CodersHub.R
-import com.example.CodersHub.data.CourseEntity
+import com.example.CodersHub.data.entities.CourseEntity
 import com.example.CodersHub.ui.CourseDetailsBottomSheet
 
 class CourseAdapter(

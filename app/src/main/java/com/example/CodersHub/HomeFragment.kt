@@ -1,18 +1,22 @@
 package com.example.CodersHub.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.cardview.widget.CardView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.CodersHub.R
-import com.example.CodersHub.adapter.CourseAdapter
+import com.example.CodersHub.adapter.CourseHorizontalAdapter
+import com.example.CodersHub.adapter.CourseVerticalAdapter
 import com.example.CodersHub.data.AppDatabase
 import com.example.CodersHub.data.DatabaseSeeder
+import com.example.CodersHub.pass.PassActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -21,6 +25,7 @@ class HomeFragment : Fragment() {
 
     private lateinit var rvPopularCourses: RecyclerView
     private lateinit var rvNewCourses: RecyclerView
+    private lateinit var clickPass: CardView
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,6 +37,12 @@ class HomeFragment : Fragment() {
 
         rvPopularCourses = view.findViewById(R.id.rvPopularCourses)
         rvNewCourses = view.findViewById(R.id.rvNewCourses)
+        clickPass = view.findViewById(R.id.pass_course)
+
+        clickPass.setOnClickListener {
+            val intent = Intent(requireContext(), PassActivity::class.java)
+            startActivity(intent)
+        }
 
         lifecycleScope.launch {
             DatabaseSeeder.seed(requireContext())
@@ -47,17 +58,17 @@ class HomeFragment : Fragment() {
             dao.getAllCourses()
         }
 
-        // Горизонтальный список
+        // Горизонтальный список с горизонтальным адаптером
         rvPopularCourses.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        rvPopularCourses.adapter = CourseAdapter(
+        rvPopularCourses.adapter = CourseHorizontalAdapter(
             allCourses,
             requireActivity() as AppCompatActivity
         )
 
-        // Вертикальный список
+        // Вертикальный список с вертикальным адаптером
         rvNewCourses.layoutManager = LinearLayoutManager(requireContext())
-        rvNewCourses.adapter = CourseAdapter(
+        rvNewCourses.adapter = CourseVerticalAdapter(
             allCourses,
             requireActivity() as AppCompatActivity
         )

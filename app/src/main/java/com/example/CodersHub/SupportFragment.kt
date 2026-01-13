@@ -1,100 +1,143 @@
-package com.example.CodersHub.ui
+package com.example.CodersHub.chatbot
 
+import ChatMessage
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.Toast
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
+import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.CodersHub.R
+import com.example.CodersHub.databinding.FragmentSupportBinding
 
-// SupportFragment.kt
 class SupportFragment : Fragment() {
 
-    private lateinit var webView: WebView
+    private lateinit var binding: FragmentSupportBinding
+    private val chatMessages = mutableListOf<ChatMessage>()
+    private lateinit var chatAdapter: ChatAdapter
+    private val quickQuestions = listOf(
+        "Какие курсы есть?",
+        "Стоимость обучения",
+        "Курс Java",
+        "Курс Kotlin",
+        "Курс Python",
+        "Требования к студентам",
+        "Есть ли рассрочка?",
+        "Расписание занятий"
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_support, container, false)
+    ): View {
+        binding = FragmentSupportBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        webView = view.findViewById(R.id.webView)
-        setupWebView()
+        setupChat()
+        setupQuickQuestions()
+        addWelcomeMessage()
     }
 
-    private fun setupWebView() {
-        // Включение JavaScript
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-
-        // Настройки для лучшего отображения
-        webView.settings.loadWithOverviewMode = true
-        webView.settings.useWideViewPort = true
-        webView.settings.builtInZoomControls = false
-
-        // Ваша ссылка из Dialogflow Web Demo
-        val dialogflowUrl = "https://bot.dialogflow.com/59975d99-9cad-4d05-9018-67298f6d1188"
-
-        // Загрузка чат-бота
-        webView.loadUrl(dialogflowUrl)
-
-        // Обработка ошибок и перенаправлений
-        webView.webViewClient = object : WebViewClient() {
-            override fun onReceivedError(
-                view: WebView?,
-                request: WebResourceRequest?,
-                error: WebResourceError?
-            ) {
-                // Показать сообщение об ошибке только для главного фрейма
-                if (request?.isForMainFrame == true) {
-                    showErrorState()
-                }
-            }
-
-            override fun onPageFinished(view: WebView?, url: String?) {
-                // Страница загружена
-                hideLoading()
+    private fun setupChat() {
+        chatAdapter = ChatAdapter(chatMessages)
+        binding.chatRecyclerView.apply {
+            adapter = chatAdapter
+            layoutManager = LinearLayoutManager(requireContext()).apply {
+                stackFromEnd = true
             }
         }
 
-        // Включение масштабирования (опционально)
-        webView.settings.setSupportZoom(true)
-    }
-
-    private fun showErrorState() {
-        // Можно показать кастомное сообщение об ошибке
-        Toast.makeText(requireContext(),
-            "Ошибка загрузки чата. Проверьте интернет-соединение",
-            Toast.LENGTH_LONG).show()
-    }
-
-    private fun hideLoading() {
-        // Скрыть индикатор загрузки если он есть
-    }
-
-    // Обработка кнопки "Назад" для навигации в WebView
-    fun handleBackPress(): Boolean {
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-            return true
+        binding.sendButton.setOnClickListener {
+            sendMessage()
         }
-        return false
+
+        binding.messageInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                sendMessage()
+                true
+            } else {
+                false
+            }
+        }
     }
 
-    override fun onDestroyView() {
-        // Очистка WebView для избежания утечек памяти
-        if (::webView.isInitialized) {
-            webView.destroy()
+    private fun setupQuickQuestions() {
+        val questionsLayout = binding.quickQuestionsLayout
+
+        quickQuestions.forEach { question ->
+            val button = createQuickQuestionButton(question)
+            questionsLayout.addView(button)
         }
-        super.onDestroyView()
+    }
+
+    private fun createQuickQuestionButton(question: String): Button {
+        return Button(requireContext()).apply {
+            text = question
+            setPadding(16.dpToPx(), 8.dpToPx(), 16.dpToPx(), 8.dpToPx())
+            setTextColor(ContextCompat.getColor(requireContext(), R.color.gray))
+            setBackgroundResource(R.drawable.quick_question_button_bg)
+
+            val layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginEnd = 8.dpToPx()
+            }
+            this.layoutParams = layoutParams
+
+            setOnClickListener {
+                binding.messageInput.setText(question)
+                sendMessage()
+            }
+        }
+    }
+
+    private fun Int.dpToPx(): Int {
+        val density = resources.displayMetrics.density
+        return (this * density).toInt()
+    }
+
+    private fun addWelcomeMessage() {
+        val welcomeMessage = ChatMessage(
+            "Привет! Я виртуальный помощник по курсам программирования. " +
+                    "Выберите вопрос из меню ниже или задайте свой!",
+            isUser = false
+        )
+        addMessage(welcomeMessage)
+    }
+
+    private fun sendMessage() {
+        val message = binding.messageInput.text.toString().trim()
+        if (message.isNotEmpty()) {
+            val userMessage = ChatMessage(message, isUser = true)
+            addMessage(userMessage)
+
+            binding.messageInput.text.clear()
+
+            Handler(Looper.getMainLooper()).postDelayed({
+                val botResponse = ChatMessage(
+                    LocalChatBot.getResponse(message),
+                    isUser = false
+                )
+                addMessage(botResponse)
+            }, 1000)
+        }
+    }
+
+    private fun addMessage(message: ChatMessage) {
+        chatMessages.add(message)
+        chatAdapter.notifyItemInserted(chatMessages.size - 1)
+        binding.chatRecyclerView.scrollToPosition(chatMessages.size - 1)
     }
 }
